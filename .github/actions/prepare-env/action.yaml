@@ -1,0 +1,39 @@
+name: 'Prepare environment'
+description: "Prepare environment for AI agent"
+inputs:
+  aws-iam-role-arn:
+    description: "todo"
+    required: true
+  aws-region:
+    description: "todo"
+    required: true
+  github-app-id:
+    description: "todo"
+    required: true
+  github-app-private-key:
+    description: "todo"
+    required: true
+  
+outputs:
+  github-token:
+    description: "todo"
+    value: ${{ steps.github-app-token.outputs.token }}
+runs:
+  using: "composite"
+  steps:
+  - name: AWS session name
+    id: session-name
+    shell: bash
+    run: echo "aws_role_session_name=github-actions-$(echo $GITHUB_ACTOR | sed -E 's/[^[:alnum:]]*//g')" >> $GITHUB_OUTPUT
+  - name: Configure AWS credentials
+    uses: aws-actions/configure-aws-credentials@v4.3.1
+    with:
+      role-to-assume: ${{ inputs.aws-iam-role-arn }}
+      aws-region: ${{ inputs.aws-region }}
+      role-session-name: ${{ steps.session-name.outputs.aws_role_session_name }}
+  - name: Generate GitHub agent app token
+    id: github-app-token
+    uses: actions/create-github-app-token@v2
+    with:
+      app-id: ${{ inputs.github-app-id }}
+      private-key: ${{ inputs.github-app-private-key }}
