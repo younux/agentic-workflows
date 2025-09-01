@@ -1,4 +1,4 @@
-use std::env;
+
 
 fn main() {
     // Ask for user's name and get personalized greeting
@@ -8,6 +8,7 @@ fn main() {
 }
 
 /// Unused function
+#[allow(dead_code)]
 fn unused_function() {
     dbg!("I am an unused function");
 }
