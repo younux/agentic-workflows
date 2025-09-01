@@ -1,4 +1,4 @@
-// use std::env;
+use std::env;
 
 fn main() {
     // Ask for user's name and get personalized greeting
@@ -7,7 +7,7 @@ fn main() {
     println!("{greeting}");
 }
 
-// /// Unused function
-// fn unused_function() {
-//     dbg!("I am an unused function");
-// }
+/// Unused function
+fn unused_function() {
+    dbg!("I am an unused function");
+}
