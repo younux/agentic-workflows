@@ -1,0 +1,17 @@
+name: Diff comment
+description: Add local diffs as comments in a PR
+
+inputs:
+  repo-owner:
+    description: todo
+    required: true
+  repo-name:
+    description: todo
+    required: true
+  pr-number:
+    description: todo
+    required: true
+
+runs:
+  using: node20
+  main: dist/index.js
