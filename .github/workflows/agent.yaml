@@ -1,0 +1,232 @@
+name: PR Agent
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  id-token: write # This is required for requesting the JWT
+  contents: write  # This is required for actions/checkout
+
+env:
+  aws_region: "us-east-1"
+
+jobs:
+  lint:
+    name: Linting agent
+    runs-on: ubuntu-latest
+    if: github.event.issue.pull_request && contains(github.event.comment.body, '/lint')
+    steps:
+      - uses: actions/checkout@v5
+      - name: Prepare environment for AI Agent
+        id: prepare-env
+        uses: ./.github/actions/prepare-env
+        with:
+          aws-iam-role-arn: ${{ secrets.GH_ACTIONS_AWS_IAM_ROLE_ARN }}
+          aws-region: ${{ env.aws_region }}
+          github-app-id: ${{ secrets.CI_AGENT_APP_ID }}
+          github-app-private-key: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
+      - name: Checkout to PR source branch
+        run: gh pr checkout ${{ github.event.issue.number }}
+        env:
+          GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
+      - name: Run Opencode
+        shell: bash
+        run: |
+          set -e
+
+          export ISSUE_NUMBER=${{ github.event.issue.number }}
+          envsubst < ./prompts/lint.md > prompts/lint.md.tmp && mv prompts/lint.md.tmp prompts/lint.md
+
+          git config --global user.name "${{ secrets.CI_AGENT_APP_NAME }}[bot]"
+          git config --global user.email "${{ secrets.CI_AGENT_APP_ID }}+${{ secrets.CI_AGENT_APP_NAME }}[bot]@users.noreply.github.com"
+
+          curl -fsSL https://opencode.ai/install | bash
+          ~/.opencode/bin/opencode run "check the project is linted correctly and fix the linting if necessary" \
+                  --agent lint
+        env:
+          GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
+
+  format:
+    name: Formatting agent
+    runs-on: ubuntu-latest
+    if: github.event.issue.pull_request && contains(github.event.comment.body, '/format')
+    steps:
+      - uses: actions/checkout@v5
+      - name: Prepare environment for AI Agent
+        id: prepare-env
+        uses: ./.github/actions/prepare-env
+        with:
+          aws-iam-role-arn: ${{ secrets.GH_ACTIONS_AWS_IAM_ROLE_ARN }}
+          aws-region: ${{ env.aws_region }}
+          github-app-id: ${{ secrets.CI_AGENT_APP_ID }}
+          github-app-private-key: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
+      - name: Checkout to PR source branch
+        run: gh pr checkout ${{ github.event.issue.number }}
+        env:
+          GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
+      - name: Run Opencode
+        shell: bash
+        run: |
+          set -e
+
+          export ISSUE_NUMBER=${{ github.event.issue.number }}
+          envsubst < ./prompts/format.md > prompts/format.md.tmp && mv prompts/format.md.tmp prompts/format.md
+
+          git config --global user.name "${{ secrets.CI_AGENT_APP_NAME }}[bot]"
+          git config --global user.email "${{ secrets.CI_AGENT_APP_ID }}+${{ secrets.CI_AGENT_APP_NAME }}[bot]@users.noreply.github.com"
+
+          curl -fsSL https://opencode.ai/install | bash
+          ~/.opencode/bin/opencode run "check the project is formatted correctly and fix the formatting if necessary" \
+                  --agent format
+        env:
+          GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
+
+  test:
+    name: Testing agent
+    runs-on: ubuntu-latest
+    if: github.event.issue.pull_request && contains(github.event.comment.body, '/test')
+    steps:
+      - uses: actions/checkout@v5
+      - name: Prepare environment for AI Agent
+        id: prepare-env
+        uses: ./.github/actions/prepare-env
+        with:
+          aws-iam-role-arn: ${{ secrets.GH_ACTIONS_AWS_IAM_ROLE_ARN }}
+          aws-region: ${{ env.aws_region }}
+          github-app-id: ${{ secrets.CI_AGENT_APP_ID }}
+          github-app-private-key: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
+      - name: Checkout to PR source branch
+        run: gh pr checkout ${{ github.event.issue.number }}
+        env:
+          GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
+      - name: Run Opencode
+        shell: bash
+        run: |
+          set -e
+
+          export ISSUE_NUMBER=${{ github.event.issue.number }}
+          envsubst < ./prompts/test.md > prompts/test.md.tmp && mv prompts/test.md.tmp prompts/test.md
+
+          git config --global user.name "${{ secrets.CI_AGENT_APP_NAME }}[bot]"
+          git config --global user.email "${{ secrets.CI_AGENT_APP_ID }}+${{ secrets.CI_AGENT_APP_NAME }}[bot]@users.noreply.github.com"
+
+          curl -fsSL https://opencode.ai/install | bash
+          ~/.opencode/bin/opencode run "check the project is tested correctly and fix the testing if necessary" \
+                  --agent test
+        env:
+          GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
+
+
+  # lint:
+  #   name: Lint agent
+  #   runs-on: ubuntu-latest
+  #   if: github.event.issue.pull_request && contains(github.event.comment.body, '/lint')
+  #   steps:
+  #     - uses: actions/checkout@v5
+  #     - name: Prepare environment for AI Agent
+  #       id: prepare-env
+  #       uses: ./.github/actions/prepare-env
+  #       with:
+  #         aws-iam-role-arn: ${{ secrets.GH_ACTIONS_AWS_IAM_ROLE_ARN }}
+  #         aws-region: ${{ env.aws_region }}
+  #         github-app-id: ${{ secrets.CI_AGENT_APP_ID }}
+  #         github-app-private-key: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
+  #     - name: Checkout to PR source branch
+  #       run: gh pr checkout ${{ github.event.issue.number }}
+  #       env:
+  #         GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
+  #     - name: Run Opencode
+  #       shell: bash
+  #       run: |
+  #         set -e
+  #         curl -fsSL https://opencode.ai/install | bash
+  #         ~/.opencode/bin/opencode run "check the project is linted correctly and fix the linting if necessary" \
+  #                 --agent lint
+  #     - name: Check if there are diffs
+  #       id: diffs-check
+  #       shell: bash
+  #       run: |
+  #         if git diff --quiet; then
+  #             echo "There are no diffs in the code"
+  #             echo "diffs_exist=no" >> $GITHUB_OUTPUT
+  #         else
+  #             echo "There are diffs in the code"
+  #             echo "diffs_exist=yes" >> $GITHUB_OUTPUT
+  #         fi
+  #     - name: Agent comment
+  #       if: ${{ steps.diffs-check.outputs.diffs_exist == 'yes' }}
+  #       uses: ./.github/actions/diff-comment
+  #       with:
+  #         repo-owner: ${{ github.repository_owner }}
+  #         repo-name:  ${{ github.event.repository.name }}
+  #         pr-number: ${{ github.event.issue.number }}
+  #       env:
+  #         GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
+
+  review:
+    name: Review agent
+    runs-on: ubuntu-latest
+    if: github.event.issue.pull_request && contains(github.event.comment.body, '/review')
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "I am reviewing"
+      - name: Prepare environment for AI Agent
+        id: prepare-env
+        uses: ./.github/actions/prepare-env
+        with:
+          aws-iam-role-arn: ${{ secrets.GH_ACTIONS_AWS_IAM_ROLE_ARN }}
+          aws-region: ${{ env.aws_region }}
+          github-app-id: ${{ secrets.CI_AGENT_APP_ID }}
+          github-app-private-key: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
+      - name: Run Opencode
+        shell: bash
+        run: |
+          set -e
+          curl -fsSL https://opencode.ai/install | bash
+          
+          export PULL_REQUEST_DESCRIPTION=$(gh pr view ${{ github.event.issue.number }} --json body | jq .body)
+          export CODE_DIFF=$(gh pr diff ${{ github.event.issue.number }})
+
+          envsubst < ./prompts/review.md > prompts/review.md.tmp && mv prompts/review.md.tmp prompts/review.md
+
+          ~/.opencode/bin/opencode run "review the code and write you review to review.md" \
+                  --agent review
+        env:
+          GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
+      - name: Add comment
+        run: gh pr comment ${{ github.event.issue.number }} --body-file review.md
+        env:
+          GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
+
+  dev:
+    name: Development agent
+    runs-on: ubuntu-latest
+    if: ${{ !github.event.issue.pull_request && contains(github.event.comment.body, '/dev') }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: echo "I am reviewing"
+      - name: Prepare environment for AI Agent
+        id: prepare-env
+        uses: ./.github/actions/prepare-env
+        with:
+          aws-iam-role-arn: ${{ secrets.GH_ACTIONS_AWS_IAM_ROLE_ARN }}
+          aws-region: ${{ env.aws_region }}
+          github-app-id: ${{ secrets.CI_AGENT_APP_ID }}
+          github-app-private-key: ${{ secrets.CI_AGENT_APP_PRIVATE_KEY }}
+      - name: Run Opencode
+        shell: bash
+        run: |
+          set -e
+
+          export ISSUE_NUMBER=${{ github.event.issue.number }}
+          export ISSUE_ASSIGNMENT=$(gh issue view $ISSUE_NUMBER --json body | jq .body)
+          envsubst < ./prompts/dev.md > prompts/dev.md.tmp && mv prompts/dev.md.tmp prompts/dev.md
+
+          git config --global user.name "${{ secrets.CI_AGENT_APP_NAME }}[bot]"
+          git config --global user.email "${{ secrets.CI_AGENT_APP_ID }}+${{ secrets.CI_AGENT_APP_NAME }}[bot]@users.noreply.github.com"
+
+          curl -fsSL https://opencode.ai/install | bash
+          ~/.opencode/bin/opencode run "implement changes to complete the assignment" --agent dev
+        env:
+          GITHUB_TOKEN: ${{ steps.prepare-env.outputs.github-token }}
