@@ -1,0 +1,21 @@
+[package]
+name = "sample-app"
+version = "0.1.0"
+edition = "2021"
+description = "A sample library and binary package"
+
+# Library configuration
+[lib]
+name = "sample_app"  # Library name uses underscores by convention
+path = "src/lib.rs"
+
+# Binary configuration
+[[bin]]
+name = "sample-app"  # Binary name typically uses hyphens
+path = "src/main.rs"
+
+[dependencies]
+
+[lints.rust]
+dead_code = "deny"
+unused_imports = "deny"
