@@ -1,5 +1,3 @@
-// use std::env;
-
 fn main() {
     // Ask for user's name and get personalized greeting
     let name = sample_app::get_user_name();
