@@ -22,7 +22,7 @@ pub fn get_user_name() -> String {
 /// assert_eq!(message, "Hello, Alice!");
 /// ```
 pub fn get_greeting(name: &str) -> String {
-    format!("Hello, {name}!")
+    format!("Good morning, {name}!")
 }
 
 #[cfg(test)]
