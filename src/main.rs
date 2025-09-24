@@ -1,7 +1,5 @@
-// use std::env;
-
 fn main() {
-    // Ask for user's name and get personalized greeting
+    // Get user's name from environment variable or by asking for input
     let name = sample_app::get_user_name();
     let greeting = sample_app::get_greeting(&name);
     println!("{greeting}");
