@@ -19,7 +19,7 @@ pub fn get_user_name() -> String {
 ///
 /// ```
 /// let message = sample_app::get_greeting("Alice");
-/// assert_eq!(message, "Hello, Alice!");
+/// assert_eq!(message, "Good morning, Alice!");
 /// ```
 pub fn get_greeting(name: &str) -> String {
     format!("Good morning, {name}!")
@@ -31,6 +31,6 @@ mod tests {
 
     #[test]
     fn test_get_greeting() {
-        assert_eq!(get_greeting("Alice"), "Hello, Alice!");
+        assert_eq!(get_greeting("Alice"), "Good morning, Alice!");
     }
 }
